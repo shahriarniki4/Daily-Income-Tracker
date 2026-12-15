@@ -36,7 +36,7 @@ jobs:
 
       - name: Extract Project
         run: |
-          unzip -q DailyIncomeTracker-Android-Project.zip -d project
+          unzip -q DailyIncomeTracker-Redesigned-Project-v2.zip -d project
 
       - name: Verify Project
         run: |
