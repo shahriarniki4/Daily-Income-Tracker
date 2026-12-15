@@ -1,46 +1,55 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch:
-  push:
-    branches: [main]
+workflow_dispatch:
+push:
+branches: [main]
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+build:
+runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
+  - name: Setup Gradle
+    uses: gradle/actions/setup-gradle@v4
+    with:
+      gradle-version: '8.7'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+  - name: Setup Android SDK
+    uses: android-actions/setup-android@v4
+    with:
+      packages: 'platform-tools'
 
-      - name: Install SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+  - name: Install SDK
+    run: |
+      sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Extract Project
-        run: |
-          unzip -q DailyIncomeTracker-Android-Project.zip -d project
+  - name: Extract Project
+    run: |
+      unzip -q DailyIncomeTracker-Android-Project.zip -d project
 
-      - name: Build APK
-        run: |
-          cd project
-          gradle --no-daemon :app:assembleDebug
+  - name: Verify Project
+    run: |
+      ls -la project
+      test -f project/settings.gradle
+      test -f project/app/build.gradle
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: DailyIncomeTracker-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+  - name: Build APK
+    run: |
+      cd project
+      gradle --no-daemon :app:assembleDebug
+
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: DailyIncomeTracker-APK
+      path: project/app/build/outputs/apk/debug/app-debug.apk
